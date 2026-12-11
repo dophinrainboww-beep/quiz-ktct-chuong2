@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 2 — Hàng hóa, thị trường và vai trò của các chủ thể tham gia thị trường — Kinh tế chính trị Mác – Lênin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 2 — Hàng hóa, thị trường và vai trò của các chủ thể tham gia thị trường</h1>
+    <p>110 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 110 câu, nộp bài mới chấm (tối đa 110 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/110</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/110</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Thế nào là cầu hàng hóa", "options": {"A": "Là nhu cầu của thị trường về hàng hóa", "B": "Là nhu cầu của người mua hàng hóa", "C": "Là sự mong muốn, sở thích của người tiêu dùng", "D": "Nhu cầu của xã hội về hàng hóa được biểu hiện trên thị trường ở một mức giá nhất định"}, "answer": "D"}, {"n": 2, "q": "Giá trị sử dụng của hàng hóa", "options": {"A": "Là phạm trù vĩnh viễn", "B": "Là phạm trù lịch sử", "C": "Chỉ có trong nền sản xuất hàng hóa", "D": "Chỉ có trong nền kinh tế tự nhiên"}, "answer": "A"}, {"n": 3, "q": "Thời gian lao động xã hội cần thiết để sản xuất hàng hóa là thời gian:", "options": {"A": "Sản xuất ở điều kiện trung bình của xã hội", "B": "Sản xuất ở điều kiện tốt của xã hội", "C": "Sản xuất ở điều kiện xấu của xã hội", "D": "Tất cả các đáp án trên đều đúng"}, "answer": "A"}, {"n": 4, "q": "Thông thường thời gian lao động xã hội cần thiết:", "options": {"A": "Trùng với thời gian lao động cá biệt của người sản xuất hàng hóa tốt nhất", "B": "Các phương án đều sai", "C": "Trùng với thời gian lao động cá biệt của người sản xuất ít hàng hóa nhất", "D": "Trùng với thời gian lao động cá biệt của người sản xuất hàng hóa mà cung cấp đại bộ phận hàng hóa đó trên thị trường"}, "answer": "D"}, {"n": 5, "q": "Khi làm chức năng phương tiện thanh toán, tiền dùng để:", "options": {"A": "Mua hàng", "B": "Trả nợ, nộp thuế", "C": "Đo lường giá trị các hàng hóa", "D": "Dự trữ giá trị"}, "answer": "B"}, {"n": 6, "q": "Tiền làm chức năng phương tiện lưu thông là:", "options": {"A": "Đo lường giá trị các hàng hóa", "B": "Trung gian, môi giới trong trao đổi", "C": "Thanh toán viêc mu bán chịu", "D": "Trao đổi quốc gế"}, "answer": "B"}, {"n": 7, "q": "Khi tiền làm chức năng tiền tệ thế giới nghĩa là:", "options": {"A": "Đo lường giá trị các hàng hóa", "B": "Trung gian, môi giới trong trao đổi", "C": "Thanh toán việc mua bán chịu", "D": "Trao đổi quốc tế"}, "answer": "D"}, {"n": 8, "q": "Tiền tệ có máy chứng năng khi chưa có quan hệ kinh tế quốc tế:", "options": {"A": "Hai chức năng", "B": "Ba chức năng", "C": "Bốn chức năng", "D": "Năm chức năng"}, "answer": "C"}, {"n": 9, "q": "Hai hàng hóa trao đổi được với nhau vì:", "options": {"A": "Chúng cùng là sản phẩm của lao động", "B": "Có lượng thời gian hao phí lao động xã hội cần thiết để sản xuất ra chúng bằng nhau", "C": "Có lượng hao phí vật tư kỹ thuật bằng nhau", "D": "Cả A và B"}, "answer": "D"}, {"n": 10, "q": "Để tăng năng suất lao động phải:", "options": {"A": "Nâng cao trình độ khéo léo của người lao động", "B": "Tăng cường ứng dụng tiến bộ kỹ thuật vào sản xuất", "C": "Có sự kết hợp xã hội hóa của sản xuất, hiệu quả của tư liệu sản xuất và các điều kiện tự nhiên", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 11, "q": "Thực chất của quan hệ trao đổi hàng hóa là:", "options": {"A": "Trao đổi hai lượng hàng hóa bằng nhau", "B": "Trao đổi hai lượng hàng hóa khác nhau", "C": "Trao đổi hai giá trị sử dụng khác nhau với hai lượng giá trị bằng nhau", "D": "Quan hệ giữa người và người trong quá trình sản xuất"}, "answer": "C"}, {"n": 12, "q": "Nền kinh tế thị trường có bao nhiêu đặc trưng phổ biến?", "options": {"A": "3 đặc trưg", "B": "5 đặc trưng", "C": "6 đặc trưng", "D": "4 đặc trưng"}, "answer": "D"}, {"n": 13, "q": "Giá trị hàng hóa được tạo ra từ đâu?", "options": {"A": "Từ sản xuất", "B": "Từ phân phối", "C": "Từ trao đổi", "D": "Từ sản xuất, phân phối và trao đổi"}, "answer": "A"}, {"n": 14, "q": "Giá trị của hàng hóa được quyết định bởi:", "options": {"A": "Sự khan hiếm của hàng hóa", "B": "Sự hao phí sức lao động của con người", "C": "Lao động xã hội của người sản xuất kết tinh trong hàng hóa", "D": "Công dụng của hàng hóa"}, "answer": "C"}, {"n": 15, "q": "Phạm trù giá trị hàng hóa xuất hiện:", "options": {"A": "Trong nền sản xuất hàng hóa", "B": "Trong chủ nghĩa tư bản", "C": "Trong mọi nền sản xuất", "D": "Trong nền kinh tế tự nhiên"}, "answer": "A"}, {"n": 16, "q": "Giá trị trao đổi là:", "options": {"A": "Giá cả hàng hóa", "B": "Tỷ lệ trao đổi về lượng giữa các hàng hóa có giá trị sử dụng khcs nhau", "C": "Công dụng của vật phẩm", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 17, "q": "Cấu trúc của giá trị hàng hóa gồm:", "options": {"A": "c+v", "B": "c+m", "C": "v+m", "D": "c+v+m"}, "answer": "D"}, {"n": 18, "q": "Thế nào là năng suất lao động?", "options": {"A": "Là hiệu quả, khả năng của lao động cụ thể", "B": "Năng suất lao động được tính bằng số sản phẩm làm ra trong một đơn vị thời gian", "C": "Năng suất lao động được tính bằng thời gian hao phí để sản xuất ra các đơn vị sản phẩm", "D": "Năng suất lao động là mức độ khẩn trương, tích cực của hoạt động lao động trong sản xuất"}, "answer": "B"}, {"n": 19, "q": "Các nhân tố nào ảnh hướng đến năng suất lao động?", "options": {"A": "Trình độ chuyên môn của người lao động", "B": "Trình độ kỹ thuật và công nghệ sản xuất", "C": "Các điều kiện tự nhiên", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 20, "q": "Tăng năng suất lao động và tăng cường độ lao động giống nhau là:", "options": {"A": "Đều làm tăng giá trị hàng hóa", "B": "Đều làm tăng số sản phẩm được sản xuất ra", "C": "Đều làm giảm lượng lao động hao phí trong một đơn vị thời gian", "D": "Tất cả đều sai"}, "answer": "B"}, {"n": 21, "q": "Tăng năng suất lao động và tăng cường độ lao động khác nhau là:", "options": {"A": "Tăng năng suất lao động làm tăng giá trị hàng hóa còn tăng cường độ lao động làm giảm lượng giá trị hàng hóa", "B": "Tăng năng suất lao động làm tăng lượng giá trị hàng hóa còn tăng cường độ lao động không ảnh hưởng lượng giá trị hàng hóa", "C": "Tăng năng suất lao động làm giảm lượng giá trị hàng hóa còn tăng cường độ lao động không ảnh hưởng lượng giá trị hàng hóa", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 22, "q": "Tăng năng suất lao động là:", "options": {"A": "Tăng thời gian lao động", "B": "Tăng số lượng lao động tạo ra trong một đơn vị thời gian", "C": "Tăng hiệu quả hay hiệu suất của lao động", "D": "Tăng giá trị của một đơn vị sản phẩm"}, "answer": "C"}, {"n": 23, "q": "Khi năng suất lao động tăng, số lượng sản phẩm sản xuất ra trong 1 đơn vị thời gian sẽ:", "options": {"A": "Không đổi", "B": "Tăng lên", "C": "Giảm xuống", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 24, "q": "Giá trị cá biệt của hàng hóa do:", "options": {"A": "Hao phí lao động giản đơn trung bình quyết định", "B": "Hao phí lao động của ngành quyết định", "C": "Hao phí lao động cá biệt của người sản xuất quyết định", "D": "Hao phí lao động xã hội của người sản xuất nhiều hàng hóa quyết định"}, "answer": "C"}, {"n": 25, "q": "Quy luật giá trị có yêu cầu gì?", "options": {"A": "Sản xuất và trao đổi hàng hóa phải dựa trên cơ sở hao phí lao động xã hội cần thiết", "B": "Lưu thông hàng hóa dựa trên nguyên tắc ngang giá", "C": "Hao phí lao động cá biệt phải phù hợp với mức hao phí lao động xã hội cần thiết", "D": "Tất cả các đáp án đều đúng."}, "answer": "D"}, {"n": 26, "q": "Yêu cầu của quy luật giá trị:", "options": {"A": "Giá cả bằng giá trị của hàng hóa", "B": "Giá cả lên xuống xoay quanh gía trị", "C": "Sản xuất, trao đổi hàng hóa tiến hành trên cơ sở hao phí lao động xã hội cần thiết", "D": "Giá cả hình thành tự phát trên thị trường"}, "answer": "C"}, {"n": 27, "q": "Quy luật giá trị là:", "options": {"A": "Quy luật kinh tế cơ bản của chủ nghĩa tư bản", "B": "Quy luật chung của mọi hình thái kinh tế xã hội", "C": "Quy luật kinh tế cơ bản của kinh tế hàng hóa", "D": "Quy luật kinh tế cơ bản của chu nghĩa xã hội"}, "answer": "C"}, {"n": 28, "q": "Chọn ý đúng về cường độ lao động: khi cường độ lao động tăng lên thì", "options": {"A": "Số lượng hàng hóa làm ra tăng lên", "B": "Số lượng lao động hao phí trong thời gian đó không đổi", "C": "Giá trị 1 đơn vị hàng hóa giảm đi", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 29, "q": "Lượng giá trị hàng hóa là:", "options": {"A": "Lượng lao động đã hao phí để tạo ra hàng hóa", "B": "Thời gian lao động cá biệt", "C": "Thời gian của người lao động", "D": "Tất cả đều đúng"}, "answer": "A"}, {"n": 30, "q": "Khi tăng cường độ lao động thì:", "options": {"A": "Lượng giá trị của một đơn vị hàng hóa tăng", "B": "Lượng giá trị của một đơn vị hàng hóa giảm", "C": "Lượng giá trị của một đơn vị hàng hóa không đổi", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 31, "q": "Lao động trừu tượng phản ánh:", "options": {"A": "Tính chất tư nhân của lao động sản xuất hàng hóa", "B": "Tính chất xã hội của lao động sản xuất hàng hóa", "C": "Tính chất tư nhân và tính chất xã hội của lao động sản xuất hàng hóa", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 32, "q": "Lao động trừu tượng là:", "options": {"A": "Sự hao phí sinh lực thần kinh, cơ bắp của con người nói chung mà không kể các hình thức cụ thể của nó", "B": "Lao động thành thạo", "C": "Lao động có trình độ cao", "D": "Lao động trí óc"}, "answer": "A"}, {"n": 33, "q": "Vai trò của lao động trừu tượng trong sản xuất hàng hóa là:", "options": {"A": "Tạo ra giá trị sử dụng của hàng hóa", "B": "Tạo ra tính hữu ích của sản phẩm làm cho sản phẩm có giá trị", "C": "Tạo ra giá trị hàng hóa", "D": "Nâng cao năng suất và chất lượng hàng hóa"}, "answer": "C"}, {"n": 34, "q": "Chọn ý đúng:", "options": {"A": "Lao động của người kỹ sư có trình độ cao thuần túy là lao động trừu tượng", "B": "Lao động của người không qua đào tạo chỉ là lao động cụ thể", "C": "Lao động của mọi người sản xuất hàng hóa đều có lao động cụ thể và lao động trừu tượng", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 35, "q": "Chọn phương án đúng trong các phương án sau:", "options": {"A": "Lao động cụ thể được thực hiện trước lao động trừu tượng", "B": "Lao động cụ thể tạo ra tính hữu ích của sản phẩm", "C": "Lao động trừu tượng chỉ có ở người có trình độ cao, còn người có trình độ thấp chỉ có lao động cụ thể", "D": "Tất cả các đáp án đều đúng"}, "answer": "B"}, {"n": 36, "q": "Công thức lưu thông hàng hóa giản đơn là:", "options": {"A": "Tiền - Tiền - Hàng", "B": "Hàng - Tiền - Hàng", "C": "Tiền - Hàng - Tiền", "D": "Hàng - Hàng Tiền"}, "answer": "B"}, {"n": 37, "q": "Nước ta trong năm 2008 có tổng giá trị hàng hóa và dịch vụ đưa vào lưu thông là 1.500 tỷ VNĐ, có số vòng lưu thông của đồng tiền là 4 vòng. Vậy lượng tiền cần thiết cho lưu thông của năm 2008 là:", "options": {"A": "300 tỷ VNĐ", "B": "325 tỷ VNĐ", "C": "350 tỷ VNĐ", "D": "375 tỷ VNĐ"}, "answer": "D"}, {"n": 38, "q": "Sản xuất hàng hóa ra đời khi:", "options": {"A": "Có sự phân công lao động xã hội", "B": "Có sự tách biệt tương đối về mặt kinh tế giữa những người sản xuất hàng hóa", "C": "Tư liệu sản xuất là của chung", "D": "Có sự phân công lao động xã hội và có sự tách biệt tương đối về mặt kinh tế giữa những người sản xuất hàng hóa"}, "answer": "D"}, {"n": 39, "q": "Mục đích cuối cùng của chủ sản xuất hàng hóa là:", "options": {"A": "Phát triển kinh tế", "B": "Đáp ứng tốt nhất nhu cầu của người tiêu dùng", "C": "Tối đa hóa giá trị thặng dư", "D": "Tất cả các đáp án đều đúng"}, "answer": "C"}, {"n": 40, "q": "Lượng giá trị của đơn vị hàng hóa thay đổi:", "options": {"A": "Tỷ lệ thuận vứi năng suất lao động", "B": "Tỷ lệ nghịch với cường độ lao động", "C": "Tỷ lệ nghịch với năng suất lao động, không phụ thuộc vào cường độ lao động", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 41, "q": "Giá cả nhỏ hơn giá trị khi:", "options": {"A": "Cung nhỏ hơn cầu", "B": "Cung lớn hơn cầu", "C": "Cung bằng cầu", "D": "Cả 3 đáp án đều sai"}, "answer": "B"}, {"n": 42, "q": "Giá cả bằng giá trị khi:", "options": {"A": "Cung bằng cầu", "B": "Cung lớn hơn cầu", "C": "Cung nhỏ hơn cầu", "D": "Cả 3 phương án đều sai"}, "answer": "A"}, {"n": 43, "q": "Giá cả lớn hơn giá trị khi:", "options": {"A": "Cung bằng cầu", "B": "Cung lớn hơn cầu", "C": "Cung nhỏ hơn cầu", "D": "Cả 3 phương án đều sai"}, "answer": "C"}, {"n": 44, "q": "Yếu tố nào quyết định đến giá cả hàng hóa là:", "options": {"A": "Giá trị của hàng hóa", "B": "Nhu cầu về hàng hóa", "C": "Giá trị sử dụng của hàng hóa", "D": "Mốt thời trang của hàng hóa"}, "answer": "A"}, {"n": 45, "q": "Vai trò của thị trường là:", "options": {"A": "Là điều kiện, môi trường cho sản xuất phát triển", "B": "Kích thích sự sáng tạo của mọi thành viên trong xã hội, tạo ra các nguồn lực hiệu quả trong nền kinh tế", "C": "Gắn kết nền kinh tế thành một chỉnh thể, gắn kết nền kinh tế quốc gia với nền kinh tế thế giới", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 46, "q": "Ý nào sau đây là ý không đúng về lao động phức tạp:", "options": {"A": "Trong cùng một thời gian lao động, lao động phức tạp tạo ra nhiều giá trị hơn lao động giản đơn", "B": "Tất cả đáp án đều sai", "C": "Lao động phức tạp là lao động trí tuệ của người lao động có trình độ cao", "D": "Lao động phức tạp là lao động trải qua đào tạo, huấn luyện"}, "answer": "C"}, {"n": 47, "q": "Thế nào là lao động phức tạp?", "options": {"A": "Là lao động tạo ra các sản phẩm chất lượng cao, tinh vi", "B": "Là lao động có nhiều thao tác phức tạp", "C": "Là lao động phải trải qua đào tạo, huấn luyện mới làm được", "D": "Là lao động chỉ làm một công đoạn của quá trình tạo ra hàng hóa"}, "answer": "C"}, {"n": 48, "q": "Thế nào là lao động giản đơn", "options": {"A": "Là lao động làm công việc đơn giản", "B": "Là lao động làm ra các hàng hóa chất lượng không cao", "C": "Là lao động chỉ làm một công đoạn của quá trình tạo ra hàng hóa", "D": "Là lao động không cần trải qua đào tạo cũng có thể làm được"}, "answer": "D"}, {"n": 49, "q": "Cạnh tranh trong nội bộ ngành là:", "options": {"A": "Cạnh tranh giữa các chủ tể sản xuất kinh doanh giữa các ngành khác nhau", "B": "Cạnh tranh giữa các chủ thể kinh doanh trong cùng một ngành, cùng sản xuất một loại hàng hóa", "C": "Cạnh tranh giữa nhà sản xuất và người tiêu dùng giữa các ngành khác nhau", "D": "Cạnh tranh giữa nhà sản xuất và người tiêu dùng trong cùng một ngành, cùng sản xuất một loại hàng hóa"}, "answer": "B"}, {"n": 50, "q": "Cạnh tranh giữa các ngành là:", "options": {"A": "Là cạnh tranh giữa các chủ thể sản xuất kinh doanh giữa các ngành khác nhau", "B": "Là cạnh tranh giữa các chủ thể sản xuất kinh doanh trong cùng một ngành, cùng sản xuất một loại hàng hóa", "C": "Là cạnh tranh giữa nhà sản xuất và người tiêu dùng giữa các ngành khác nhau", "D": "Là cạnh tranh giữa nhà sản xuất và người tiêu dùng trong cùng một ngành, cùng sản xuất một loại hàng hóa"}, "answer": "A"}, {"n": 51, "q": "Cạnh tranh có vai trò:", "options": {"A": "Thúc đẩy sự phát triển lực lượng sản xuất", "B": "Thúc đẩy sự phát triển của nền kinh tế thị trường", "C": "Thúc đẩy năng lực thỏa mãn nhu cầu của xã hội", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 52, "q": "Sản xuất và lưu thông hàng hóa chịu sự chi phối của những quy luật kinh tế nào?", "options": {"A": "Quy luật giá trị", "B": "Quy luật cạnh tranh và quy luật cung cầu", "C": "Quy luật lưu thông tiền tệ", "D": "Tất cả đều đúng"}, "answer": "D"}, {"n": 53, "q": "Quá trình sản xuất là sự kết hợp của các yếu tố:", "options": {"A": "Sức lao động với công cụ lao động", "B": "Lao động với tư liệu lao động", "C": "Sức lao động với đối tượng lao động và tư liệu lao động", "D": "Lao động với đối tượng lao động và tư liệu lao động"}, "answer": "C"}, {"n": 54, "q": "Sức lao động là:", "options": {"A": "Toàn bộ thể lực và trí lực trong một con người đang sống và được vận dụng để sản xuất ra giá trị sử dụng nào đó", "B": "Khả năng lao động, được tiêu dùng trong quá trình sản xuất", "C": "Hoạt động có mục đích của con người để tạo ra của cải", "D": "Cả a và b."}, "answer": "D"}, {"n": 55, "q": "Lao động sản xuất có đặc trưng cơ bản là:", "options": {"A": "Hoạt động cơ bản nhất, là phẩm chất đặc biệt của con người", "B": "Là hoạt động có mục đích, có ý thức của con người", "C": "Là sự tiêu dùng sức lao động trong hiện thực", "D": "Cả a, b và c"}, "answer": "D"}, {"n": 56, "q": "Lao động sản xuất có vai trò gì đối với con người?", "options": {"A": "Tạo ra của cải vật chất để nuôi sống con người", "B": "Tạo ra của cải vật chất để nuôi sống con người", "C": "Giúp con người tích luỹ kinh nghiệm, chế tạo ra công cụ sản xuất ngày càng tinh vi", "D": "Cả a, b, c"}, "answer": "D"}, {"n": 57, "q": "Đối tượng lao động là:", "options": {"A": "Các vật có trong tự nhiên", "B": "Những vật mà lao động của con người tác động vào nhằm thay đổi nó cho phù hợp với mục đích của con người", "C": "Những vật dùng để truyền dẫn sức lao động của con người", "D": "Cả a, b, c"}, "answer": "B"}, {"n": 58, "q": "Quy luật giá trị có tác dụng:", "options": {"A": "Điều tiết sản xuất và lưu thông hàng hoá", "B": "Cải tiến kỹ thuật, tăng năng suất lao động và phân hoá những người sản xuất", "C": "Điều tiết sản xuất, phân hoá giàu nghèo", "D": "Cả a và b"}, "answer": "D"}, {"n": 59, "q": "Hàng hoá là:", "options": {"A": "Sản phẩm của lao động để thoả mãn nhu cầu của con người", "B": "Sản phẩm của lao động có thể thoả mãn nhu cầu nào đó của con người thông qua mua bán", "C": "Sản phẩm ở trên thị trường", "D": "Sản phẩm được sản xuất ra để đem bán"}, "answer": "B"}, {"n": 60, "q": "Giá cả hàng hoá là:", "options": {"A": "Giá trị của hàng hoá", "B": "Quan hệ về lượng giữa hàng và tiền", "C": "Tổng của chi phí sản xuất và lợi nhuận", "D": "Biểu hiện bằng tiền của giá trị hàng hoá"}, "answer": "D"}, {"n": 61, "q": "Khi đồng thời tăng năng suất lao động và cường độ lao động lên 2 lần thì ý nào dưới đây là đúng?", "options": {"A": "Tổng số hàng hóa tăng lên 4 lần, tổng số giá trị hàng hóa tăng lên 4 lần", "B": "Tổng số giá trị hàng hóa tăng 2 lần, tổng số hàng hóa tăng 2 lần", "C": "Giá trị 1 hàng hoá giảm 2 lần, tổng số giá trị hàng hóa tăng 2 lần", "D": "Tổng số hàng hóa tăng lên 2 lần, giá trị 1 hàng hoá giảm 2 lần"}, "answer": "C"}, {"n": 62, "q": "\"Lao động là cha, còn đất là mẹ của mọi của cải\". Câu nói này là của ai?", "options": {"A": "W.Petty", "B": "A.Smith", "C": "D. Ricardo", "D": "C.Mác"}, "answer": "A"}, {"n": 63, "q": "Công thức tính giá trị hàng hoá là: c + v + m. ý nào là không đúng trong các ý sau:", "options": {"A": "Lao động cụ thể bảo toàn và chuyển giá trị tư liệu sản xuất (c) sang sản phẩm", "B": "Lao động trừu tượng tạo ra giá trị mới (v+m)", "C": "Lao động trừu tượng tạo nên toàn bộ giá trị (c + v + m)", "D": "Cả a, b và c"}, "answer": "C"}, {"n": 64, "q": "Giá cả của hàng hóa được quyết định bởi:", "options": {"A": "Giá trị của hàng hoá", "B": "Cung cầu và cạnh tranh", "C": "Giá trị của tiền tệ trong lưu thông", "D": "Cả a, b, c"}, "answer": "D"}, {"n": 65, "q": "Tiền có 5 chức năng. Chức năng nào không đòi hỏi có tiền vàng?", "options": {"A": "Chức năng thước đo giá trị", "B": "Chức năng phương tiện lưu thông và phương tiện thanh toán", "C": "Chức năng phương tiện cất trữ", "D": "Cả a và c"}, "answer": "B"}, {"n": 66, "q": "Lưu thông hàng hoá dựa trên nguyên tắc ngang giá. Điều này được hiểu như thế nào là đúng?", "options": {"A": "Giá cả của từng hàng hoá luôn luôn bằng giá trị của nó", "B": "Giá cả có thể tách rời giá trị và xoay quanh giá trị của nó", "C": "giá trị = giá cả", "D": "Cả b và c"}, "answer": "B"}, {"n": 67, "q": "Quy luật giá trị hoạt động tự phát có thể dẫn đến sự hình thành quan hệ sản xuất tư bản chủ nghĩa không? Chọn câu trả lời đúng nhất:", "options": {"A": "Có", "B": "Không", "C": "Có nhưng rất chậm chạp"}, "answer": "C"}, {"n": 68, "q": "Quan hệ giữa tăng năng suất lao động với giá trị hàng hoá. Chọn các ý đúng:", "options": {"A": "Năng suất lao động tăng lên thì giá trị đơn vị hàng hoá giảm", "B": "Năng suất lao động tăng lên thì lượng giá trị mới (v+m) của đơn vị hàng hoá giảm xuống tuyệt đối", "C": "Cả a, b đều đúng", "D": "Cả a, b đều sai"}, "answer": "C"}, {"n": 69, "q": "Lao động cụ thể là:", "options": {"A": "Là những việc làm cụ thể", "B": "Là lao động có mục đích cụ thể", "C": "Là lao động ở các ngành nghề cụ thể", "D": "Là lao động ngành nghề, có mục đích riêng, đối tượng riêng, công cụ lao động riêng và kết quả riêng"}, "answer": "D"}, {"n": 70, "q": "Ai là người phát hiện ra tính chất hai mặt của lao động sản xuất hàng hoá?", "options": {"A": "A.Smith", "B": "C.Mác", "C": "D.Ricardo", "D": "Ph. Ăng ghen"}, "answer": "B"}, {"n": 71, "q": "Tiền tệ là:", "options": {"A": "Thước đo giá trị của hàng hoá", "B": "Phương tiện để lưu thông hàng hoá và để thanh toán", "C": "Là hàng hoá đặc biệt đóng vai trò là vật ngang giá chung", "D": "Là vàng, bạc"}, "answer": "C"}, {"n": 72, "q": "Quan hệ giữa giá cả và giá trị. Chọn các ý đúng:", "options": {"A": "Giá trị là cơ sở của giá cả, là yếu tố quyết định giá cả", "B": "Giá cả là hình thức biểu hiện bằng tiền của giá trị", "C": "Giá cả thị trường còn chịu ảnh hưởng của cung - cầu, giá trị của tiền", "D": "Cả a, b và c"}, "answer": "D"}, {"n": 73, "q": "Sản xuất hàng hoá là…", "options": {"A": "kiểu tổ chức hoạt động kinh tế mà ở đó, những người sản xuất ra sản phẩm không nhằm mục đích phục vụ nhu cầu tiêu dùng của chính mình mà để trao đổi, mua bán", "B": "kiểu tổ chức hoạt động kinh tế mà ở đó, sản phẩm được sản xuất ra nhằm thoả mãn nhu cầu của bản thân người sản xuất", "C": "kiểu tổ chức hoạt động kinh tế mà ở đó, sản phẩm được sản xuất ra nhằm thoả mãn nhu cầu mang tính nội bộ", "D": "kiểu tổ chức hoạt động kinh tế mà ở đó, những người sản xuất ra sản phẩm nhằm mục đích trao đổi, mua bán"}, "answer": "A"}, {"n": 74, "q": "Phân công lao động xã hội là:", "options": {"A": "Sự phân chia lao động xã hội thành các ngành, nghề khác nhau", "B": "Sự chia nhỏ quá trình sản xuất, mỗi người đảm nhận một công đoạn", "C": "Sự phân chia tư liệu sản xuất giữa các ngành", "D": "Sự phân chia giữa các thành viên trong nội bộ gia đình"}, "answer": "A"}, {"n": 75, "q": "Chọn phương án đúng nhất: Mặt trái của sản xuất hàng hoá là gì?", "options": {"A": "Phân hoá giàu - nghèo, tiềm ẩn nguy cơ khủng hoảng kinh tế, khai thác cạn kiệt các nguồn tài nguyên thiên nhiên", "B": "Phân hoá giàu - nghèo, tiềm ẩn nguy cơ khủng hoảng kinh tế, gây ô nhiễm môi trường", "C": "Tiềm ẩn nguy cơ khủng hoảng kinh tế, gây ô nhiễm môi trường, khai thác cạn kiệt các nguồn tài nguyên thiên nhiên", "D": "Tiềm ẩn nguy cơ khủng hoảng kinh tế, gây ô nhiễm môi trường, làm xuống cấp một số giá trị văn hoá truyền thống"}, "answer": "B"}, {"n": 76, "q": "Sản xuất hàng hóa là kiểu tổ chức kinh tế mà ở đó sản phẩm sản xuất ra để…", "options": {"A": "tiêu dùng cho chính người sản xuất ra nó", "B": "trao đổi hoặc mua bán trên thị trường", "C": "biếu, tặng", "D": "cho"}, "answer": "B"}, {"n": 77, "q": "Giá trị sử dụng của hàng hoá nhằm…", "options": {"A": "thoả mãn nhu cầu của người sản xuất ra", "B": "thoả mãn nhu cầu của người mua nó", "C": "thoả mãn nhu cầu của người bán", "D": "thoả mãn nhu cầu của người quản lí"}, "answer": "B"}, {"n": 78, "q": "Mục đích của sản xuất hàng hóa là vì:", "options": {"A": "Lợi nhuận", "B": "Giá trị sử dụng", "C": "Cho, tặng", "D": "Mua, bán"}, "answer": "A"}, {"n": 79, "q": "Cơ sở để hàng hoá A có thể trao đổi được với hàng hoá B là…", "options": {"A": "lượng lao động hao phí của hàng hoá A = hàng hoá B", "B": "lượng lao động hao phí của hàng hoá A > hàng hoá B", "C": "lượng lao động hao phí của hàng hoá A < hàng hoá B", "D": "Cả A, B, C đều sai"}, "answer": "A"}, {"n": 80, "q": "Lao động đòi hỏi phải được đào tạo, huấn luyện thành lao đ ộng chuyên môn lành nghề mới có thể tiến hành được là…", "options": {"A": "Lao động giản đơn", "B": "Lao động phức tạp", "C": "Lao động cụ thể", "D": "Lao động trừu tượng"}, "answer": "B"}, {"n": 81, "q": "Mâu thuẫn cơ bản của lao động sản xuất hàng hóa là:", "options": {"A": "Mâu thuẫn giữa lao động tư nhân và lao động xã hội", "B": "Mâu thuẫn giữa giá trị sử dụng và giá trị của hàng hóa", "C": "Mâu thuẫn giữa giá trị và giá cả hàng hóa", "D": "Mâu thuẫn giai cấp bị trị và giai cấp thống trị"}, "answer": "A"}, {"n": 82, "q": "Khi đồng thời tăng năng suất lao động và cường độ lao động lên 2 lần thì…", "options": {"A": "tổng số sản phẩm tăng lên 4 lần, tổng giá trị sản phẩm tăng 2 lần", "B": "tổng số sản phẩm tăng 2 lần, tổng giá trị sản phẩm tăng lên 2 lần", "C": "lượng giá trị trong một đơn vị hàng hoá giảm 2 lần, tổng giá trị sản phẩm tăng 2 lần", "D": "tổng số sản phẩm tăng 2 lần, lượng giá trị trong một đơn vị hàng hoá giảm 2 lần"}, "answer": "C"}, {"n": 83, "q": "Giá cả là hình thức biểu hiện bằng tiền của…", "options": {"A": "Giá trị sử dụng", "B": "Giá trị hàng hóa", "C": "Giá trị trao đổi", "D": "Giá trị"}, "answer": "B"}, {"n": 84, "q": "Ai là người đầu tiên phát hiện ra tính hai mặt của lao động s ản xu ất hàng hoá?", "options": {"A": "Ph. Ăngghen", "B": "C. Mác", "C": "D. Ricacdo", "D": "A. Smith"}, "answer": "B"}, {"n": 85, "q": "Lao động cụ thể tạo ra…", "options": {"A": "giá trị của hàng hoá", "B": "giá trị sử dụng của hàng hoá", "C": "giá trị trao đổi của hàng hoá", "D": "giá trị cá biệt của hàng hoá"}, "answer": "B"}, {"n": 86, "q": "Cơ sở chung của quan hệ trao đổi giữa các hàng hóa là…", "options": {"A": "Công dụng của hàng hóa", "B": "Sở thích của người tiêu dùng", "C": "Sự khan hiếm của hàng hóa", "D": "Hao phí lao động kết tinh trong hàng hóa"}, "answer": "D"}, {"n": 87, "q": "Giá trị cá biệt của hàng hoá do hao phí lao động…", "options": {"A": "Giản đơn trung bình quyết định Quá trình mua bán, trao đổi quốc tế", "B": "Của ngành quyết định Quá trình hình thành nhà nước", "C": "Cá biệt của người sản xuất quyết định Quá trình trao đổi, mua bán trên thị trường", "D": "Xã hội quyết định Quá trình phát triển của sản xuất và trao đổi hàng hoá"}, "answer": "C"}, {"n": 88, "q": "Bản chất của tiền là gì?", "options": {"A": "Là loại hàng hoá đặc biệt, làm vật ngang giá chung cho thế giới hàng hoá và phản ánh lao động xã hội", "B": "Là loại hàng hoá đặc biệt, làm vật ngang giá chung cho thế giới hàng hoá và phản ánh lao động tư nhân", "C": "Là loại hàng hoá đặc biệt, làm vật ngang giá chung cho thế giới hàng hoá và phản ánh lao động cá biệt", "D": "Là loại hàng hoá đặc biệt, làm vật ngang giá chung cho thế giói hàng hoá và phản ánh lao động thủ công"}, "answer": "A"}, {"n": 89, "q": "Thực hiện chức năng phương tiện thanh toán, tiền được dùng để…", "options": {"A": "môi giới trong quá trình trao đổi hàng hoá", "B": "trả nợ, nộp thuế, trả tiền mua hàng chịu,...", "C": "làm phương tiện mua hàng", "D": "đo lường giá trị các hàng hoá"}, "answer": "B"}, {"n": 90, "q": "Trong điều kiện nền kinh tế thị trường hiện nay, một số hàng hoá đặc biệt g ồm có…", "options": {"A": "quyền sử dụng đất đai, thương hiệu và hàng hoá tư liệu sản xuất", "B": "thương hiệu, hàng hoá tư liệu tiêu dùng, chứng khoán và một số giấy tờ có giá khác", "C": "quyền sử dụng đất đai, thương hiệu, chứng khoán và một số giấy tờ có giá khác", "D": "quyền sử dụng đất đai, thương hiệu, chứng khoán và một số giấy tờ có giá khác, hàng hoá nông phẩm"}, "answer": "C"}, {"n": 91, "q": "Trong thực tế, thời gian lao động xã hội cần thiết thường gần sát với…", "options": {"A": "Thời gian lao động thặng dư của người sản xuất hàng hóa", "B": "Thời gian lao động trừu tượng của người sản xuất hàng hóa", "C": "Thời gian lao động cá biệt của người sản xuất hàng hóa", "D": "Cả A, B, C đều sai"}, "answer": "C"}, {"n": 92, "q": "Tiêu thức phân chia thị trường tư liệu sản xuất và thị trường tư liệu tiêu dùng dựa vào căn cứ nào?", "options": {"A": "Đối tượng hàng hoá đưa ra trao đổi, mua", "B": "Vai trò của các yếu tố được trao đổi, mua bán bán", "C": "Đầu vào, đầu ra của quá trình sản xuất", "D": "Tính chất và cơ chế vận hành của thị trường"}, "answer": "B"}, {"n": 93, "q": "Cơ chế thị trường là một kiểu cơ chế vận hành…", "options": {"A": "mang tính chủ quan", "B": "mang tính khách quan", "C": "do tác động chính sách pháp luật của nhà nước", "D": "mang tính tự phát"}, "answer": "B"}, {"n": 94, "q": "Đặc trưng phổ biến của nền kinh tế thị trường là…", "options": {"A": "có sự đa dạng của các chủ thể kinh tế, nhiều hình thức sở hữu; thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực xã hội; giá cả được hình thành theo nguyên t ắc thị trường; là nền kinh tế mở", "B": "có sự đa dạng của các chủ thể kinh tế, nhiều hình thức sở hữu; thị trường đóng vai trò quyết định trong việc phân bổ các nguồn lực xã hội; giá cả được hình thành theo nguyên t ắc thị trường; là nền kinh tế đóng", "C": "có sự đa dạng của các chủ thể kinh tế, nhiều hình thức sở hữu; nhà nước đóng vai trò quyết định trong việc phân bổ các nguồn lực xã hội; giá cả được hình thành theo nguyên tắc thị trường; là nền kinh tế mở", "D": "có sự đa dạng của các chủ thể kinh tế, nhiều hình th ức s ở h ữu; thị tr ường đóng vai trò quyết định trong việc phân bổ các nguồn lực xã hội; giá cả được hình thành theo quy luật cung - cầu; là nền kinh tế mở"}, "answer": "A"}, {"n": 95, "q": "Chọn phương án đúng nhất: Quy luật giá trị là quy luật kinh tế cơ bản của…", "options": {"A": "mọi nền sản xuất", "B": "sản xuất hàng hoá", "C": "Chủ nghĩa tư bản", "D": "chủ nghĩa xã hội"}, "answer": "B"}, {"n": 96, "q": "Quy luật giá trị yêu cầu người sản xuất phải đảm bảo…", "options": {"A": "hao phí lao động cá biệt nhỏ hơn hoặc bằng hao phí lao động xã hội cần thiết", "B": "hao phí lao động cá biệt lớn hơn hao phí lao động xã hội cần thiết", "C": "hao phí lao động cá biệt nhỏ hơn hao phí lao động xã hội cần thiết", "D": "hao phí lao động cá biệt bằng hao phí lao động xã hội cần thiết"}, "answer": "A"}, {"n": 97, "q": "Bản chất của tiền tệ là…", "options": {"A": "Hàng hóa đặc biệt được tách ra làm vật ngang giá cho các hàng hóa khác", "B": "Thể hiện lao động xã hội", "C": "Biểu hiện mối quan hệ kinh tế giữa những người sản xuất hàng hóa vớ Scan to i nhau open on Studeersnel", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 98, "q": "Quy luật giá trị điều tiết lưu thông, có nghĩa là hàng hoá vận động từ nơi…", "options": {"A": "có giá thấp đến nơi có giá cao", "B": "có giá cao đến nơi có giá thấp", "C": "có giá cao đến nơi có giá cao", "D": "có giá thấp đến nơi có giá thấp"}, "answer": "A"}, {"n": 99, "q": "Một trong những tác động tiêu cực của quy luật giá trị là gì?", "options": {"A": "Phân hoá giàu, nghèo giữa những người sản xuất hàng hoá", "B": "Làm cho giá trị hàng hoá giảm xuống", "C": "Làm cho chi phí sản xuất hàng hoá tăng lên", "D": "Làm cho hàng hoá phân phối không đều giữa các vùng"}, "answer": "A"}, {"n": 100, "q": "Khẳng định nào sau đây thể hiện đúng mối quan hệ giữa giá cả và giá trị?", "options": {"A": "Giá trị là cơ sở của giá cả, là yếu tố quyết định của giá cả", "B": "Giá trị là hình thức biểu hiện bằng tiền của giá cả", "C": "Giá cả còn chịu ảnh hưởng của quy luật cung - cầu và giá trị của tiền", "D": "Giá cả còn chịu ảnh hưởng của quy luật cạnh tranh và giá trị của tiền"}, "answer": "A"}, {"n": 101, "q": "Tác động của quy luật giá trị…", "options": {"A": "Kích thích cải tiến kỹ thuật", "B": "Hợp lý hóa sản xuất", "C": "Tăng năng suất lao động", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 102, "q": "Quy luật lưu thông tiền tệ xác định…", "options": {"A": "lượng tiền tệ cần thiết cho lưu thông trong một thời gian nhất định", "B": "lượng tiền làm chức năng mua bán", "C": "lượng tiền làm chức năng cất trữ", "D": "lượng tiền làm chức năng phương tiện lưu thông"}, "answer": "A"}, {"n": 103, "q": "Chọn phương án đúng nhất: Cạnh tranh trong nội bộ ngành dựa trên…", "options": {"A": "trình độ tay nghề công nhân, trang thiết bị kĩ thuật, công nghệ và phân bổ các nguồn lực kinh tế", "B": "trình độ tay nghề công nhân, đào thải các nhân tố lạc hậu và khả năng tổ chức quản lí", "C": "trình độ tay nghề công nhân, trang thiết bị kĩ thuật, công nghệ và khả năng tổ chức quản lí", "D": "trình độ tay nghề công nhân, trang thiết bị kĩ thuật, công nghệ và đào thải các nhân tố lạc hậu"}, "answer": "C"}, {"n": 104, "q": "Kết quả của cạnh tranh trong nội bộ ngành hình thành…", "options": {"A": "giá trị thị trường", "B": "giá trị hàng hoá", "C": "giá trị cá biệt hàng hoá", "D": "giá cả thị trường"}, "answer": "A"}, {"n": 105, "q": "Một trong những ưu thế của sản xuất hàng hóa là làm tăng...", "options": {"A": "Năng suất lao động xã hội", "B": "Giá trị của hàng hóa", "C": "Sự phân hóa giàu - nghèo", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 106, "q": "Chọn phương án đúng nhất: Năng suất lao động phụ thuộc vào các nhân tố:", "options": {"A": "Trình độ khéo léo của người lao động", "B": "Sự phát triển và mức độ ứng dụng khoa học - kỹ thuật vào sản xuất", "C": "Hiệu quả của tư liệu sản xuất", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 107, "q": "Chọn phương án đúng nhất: Để phân biệt cạnh tranh lành mạnh và c ạnh tranh không lành mạnh cần dựa vào những tiêu chí…", "options": {"A": "tính đạo đức, tính pháp luật", "B": "tính truyền thống, tính nhân văn", "C": "tính hiện đại, tính pháp luật", "D": "tính đạo đức, tính nhân văn"}, "answer": "A"}, {"n": 108, "q": "Muốn giảm giá trị của mỗi đơn vị hàng hóa phải...", "options": {"A": "Tăng năng suất lao động xã hội", "B": "Giảm năng suất lao động xã hội", "C": "Tăng cường độ lao động", "D": "Giảm cường độ lao động"}, "answer": "A"}, {"n": 109, "q": "Theo quy luật giá trị, người sản xuất hàng hóa sẽ thua lỗ, phá sản khi: so với hao phí lao động xã hội, hao phí lao động cá biệt của h ọ:", "options": {"A": "Lớn hơn", "B": "Nhỏ hơn", "C": "Bằng", "D": "Cả A, B, C đều sai"}, "answer": "A"}, {"n": 110, "q": "Chọn phương án để hoàn thành khẳng định đúng: “Giá trị sử dụng của hàng hóa…”", "options": {"A": "là yếu tố cần thiết để quan hệ trao đổi diễn ra.", "B": "là cơ sở xác lập tỉ lệ trao đổi giữa các hàng hóa.", "C": "là căn cứ quyết định giá trị trao đổi của hàng hóa.", "D": "được thực hiện trong quá trình trao đổi, mua bán hàng hóa."}, "answer": "A"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 110 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="ktct";var QUIZ="ktct-chuong2";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name){
+  var o=document.getElementById("qg-overlay");if(o)o.remove();
+  var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+  document.body.appendChild(w);
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+</body>
+</html>
